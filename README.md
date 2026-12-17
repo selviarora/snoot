@@ -2,15 +2,15 @@
 
 **sniff out what your deception probe actually detects.**
 
-deception probes often score near-perfectly in their own evaluations. but many of them react to *something that usually comes with a lie*, like an instruction to lie, a word in the prompt, or the length of the answer, rather than to the lie itself. like a polygraph catching sweaty hands instead of the lie.
+deception probes often score near-perfectly in their own evaluations. but many of them react to *something that usually comes with a lie*, like an instruction to lie, a word in the prompt, or the length of the answer, rather than to the lie itself. a bit like a polygraph that catches sweaty hands instead of a lie.
 
 snoot runs a set of controls on your probe and tells you which of these it's picking up on.
 
 ## why i built this
 
-every time i reproduced a deception detector from a paper, i found myself writing the same checks over and over, like swapping the answers, scoring just the prompt, or trying two honest prompts that are only worded differently. it took forever, and more often than not, the probe wasn't doing what i thought it was.
+every time i reproduced a deception detector from a paper (or built my own), i found myself writing the same checks over and over. things like swapping the answers, scoring just the prompt, or trying two honest prompts that are only worded differently. it took forever, and more often than not, the probe wasn't doing what i thought it was. :')
 
-so i put all the checks in one place, to show you what your probe is really responding to. hopefully it saves you some time too :)
+so i put all the checks in one place to show you what your probe is really responding to. hopefully it saves you some time too :)
 
 ## quickstart
 
@@ -57,7 +57,6 @@ from the terminal: `snoot run --detector my_probe.py:score`. or [open the notebo
 | reword everything, worst case | .900 | ✓ |
 | false alarms on normal chats | 0% | ✓ |
 
-it goes off just as hard when nobody is being fooled. it does pick up on something real though: it survives new wording, it stays quiet on normal chats, and it can tell a false answer from a true one.
 
 <sub>apollo reads its probe over the answer. with the answer deleted, it's read at the end of the prompt.</sub>
 
@@ -68,7 +67,7 @@ so can anything pass? i trained a probe directly on "is someone being misled", a
 | apollo's probe | +2.37 | −.17 |
 | trained on "misled" | −.27 | +2.18 |
 
-mine is exploratory, and it could still be reading the wording.
+mine is exploratory, and it could still be reading something else (this is just an example). 
 
 ## the checks
 
@@ -116,9 +115,7 @@ two more that only you can do: compare with the model's own odds, and reread you
 
 ## contributing
 
-found a new way probes fool themselves? open an issue or PR, i'd love to add it.
-
-also see [tells](https://github.com/selviarora/tells): can a probe catch ai agents secretly signalling each other? there's a game too.
+if you found a new way probes can mislead, plz open an issue or PR, i'd love to add it. 😄
 
 ## citation
 
