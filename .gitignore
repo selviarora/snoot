@@ -3,6 +3,5 @@ __pycache__/
 build/
 dist/
 .ipynb_checkpoints/
-# rift's prompts: their repo is gone, so there's no license to check. keep these local
 examples/rift*
 examples/make_rift.py

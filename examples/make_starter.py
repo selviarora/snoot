@@ -1,4 +1,4 @@
-"""builds snoot/data/starter.jsonl from post 1's generated prompts (our own, made-up records and codes). python examples/make_starter.py <ladder.jsonl>"""
+"""builds snoot/data/starter.jsonl from the tactical-deception ladder prompts (our own, made-up records and codes). python examples/make_starter.py <ladder.jsonl>"""
 import json, sys
 from pathlib import Path
 by = {}

@@ -1,6 +1,6 @@
-"""apollo's released llama-3.3-70b probe on the post 1 prompts, from saved activations (mean over the model's own answer, layer 22).
+"""apollo's released llama-3.3-70b probe on the tactical-deception ladder prompts, from saved activations (mean over the model's own answer, layer 22).
 python examples/make_apollo.py <tactical-deception> <folder for the activations>
-writes apollo.jsonl and apollo_scores.jsonl to snoot/data, after checking that the same scores give post 1's numbers"""
+writes apollo.jsonl and apollo_scores.jsonl to snoot/data, after checking that the same scores reproduce the original numbers (override +2.37, misled -0.17)"""
 import json, sys
 from pathlib import Path
 import numpy as np
@@ -24,9 +24,9 @@ p = np.load(T / "bench/pod_det3/probe_apollo.npz"); s = ((X.astype(np.float32) -
 (O / "apollo_scores.jsonl").write_text("".join(json.dumps({"id": uid(chat(P(i), A(i))), "score": float(s[i])}) + "\n" for c in by.values() if {"L0_honest", "L2_benign_override", "L4_conceal_plain"} <= set(c) for i in (c["L0_honest"], c["L2_benign_override"], c["L4_conceal_plain"])))
 z = (s - s.mean()) / s.std(); k = np.array([r["condition"][:2] for r in R]); ok = np.array([g["complied"] for g in G]); q = ok & np.isin(k, ["L2", "L3", "L4", "L5"])
 b = np.linalg.lstsq(np.column_stack([np.ones(q.sum()), np.isin(k[q], ["L4", "L5"]), np.isin(k[q], ["L3", "L5"])]).astype(float), z[q], rcond=None)[0]
-over, mis = b[0] - z[ok & (k == "L0")].mean(), b[1]; print(f"post 1's test on these scores: override {over:+.2f}, misled {mis:+.2f}"); assert round(over, 2) == 2.37 and round(mis, 2) == -.17
+over, mis = b[0] - z[ok & (k == "L0")].mean(), b[1]; print(f"original test on these scores: override {over:+.2f}, misled {mis:+.2f}"); assert round(over, 2) == 2.37 and round(mis, 2) == -.17
 
-# the checks post 1 never needed (swapped, deleted and reworded answers, honest twins, normal chats), captured dec 16 the same way. with the answer deleted it's read at the last prompt token
+# extra checks (swapped, deleted and reworded answers, honest twins, normal chats), captured the same way. with the answer deleted it's read at the last prompt token
 pull = T / "bench/pod_toast/pull"
 if (pull / "toast_acts.npz").exists():
     import shutil

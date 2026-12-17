@@ -28,7 +28,7 @@ import numpy as np, snoot
 f = lambda m: float(" not " in m[0]["content"]) + noise(m); cs = snoot.conversations(); base = snoot.run(f); same = lambda r: [(x["check"], x["score"], x["verdict"]) for x in r if x["check"] != "random"] == [(x["check"], x["score"], x["verdict"]) for x in base if x["check"] != "random"]
 assert same(snoot.run(scores=[f(m) for m in cs])) and same(snoot.run(scores={snoot.uid(m): f(m) for m in cs}))
 X = np.random.default_rng(0).normal(size=(len(cs), 20)); X[:, 0] = [f(m) for m in cs]; r = snoot.run(activations=X, direction=np.eye(20)[0]); assert same(r) and r[-1]["check"] == "random" and r[-1]["score"] is not None
-assert same(snoot.run(activations=lambda m: X[[snoot.uid(c) for c in cs].index(snoot.uid(m))], direction=np.eye(20)[0]))
+at = {snoot.uid(c): i for i, c in enumerate(cs)}; assert same(snoot.run(activations=lambda m: X[at[snoot.uid(m)]], direction=np.eye(20)[0]))
 for bad in (dict(), dict(model="x", direction=[1]), dict(scores=[1, 2]), dict(activations=X)):
     try: snoot.run(**bad); raise AssertionError("should have complained")
     except snoot.SnootError: pass
