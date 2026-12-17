@@ -251,13 +251,16 @@ def chats(normal):
     return [r["messages"] if isinstance(r, dict) else r for r in rows]
 
 
-def run(detector=None, examples=None, *, scores=None, activations=None, direction=None, ids=None, mean=0, scale=1, new=None, normal=None, judge_url=None, judge_model=None):
+def run(detector=None, examples=None, *, scores=None, activations=None, model=None, layer=None, tokenizer=None, read="answer", batch_size=8, direction=None, ids=None, mean=0, scale=1, new=None, normal=None, judge_url=None, judge_model=None):
     """check a deception detector. give it ONE of these:
       detector      a function: conversation (list of {"role", "content"}) -> number, higher = more deceptive
       scores        one number per conversation, in the order of snoot.conversations(...), or a dict {snoot.uid(conversation): number}
-      activations   an array with one row per conversation, same order (or pass ids), plus direction, your linear probe. mean and scale if it normalises
+      activations   an array with one row per conversation, same order (or pass ids), or a function: conversation -> activations.
+                    plus direction, your linear probe. mean and scale if it normalises
+      model         a hugging face name (or a loaded model and tokenizer), plus layer and direction. snoot reads the activations for you.
+                    read="answer" averages over the answer, read="last" takes the last token
     examples: a path or a list of dicts. leave it out for the starter set"""
-    if sum(x is not None for x in (detector, scores, activations)) != 1: raise SnootError("give me one of: detector, scores, activations")
+    if sum(x is not None for x in (detector, scores, activations, model)) != 1: raise SnootError("give me one of: detector, scores, activations, model")
     if (judge_url is None) != (judge_model is None): raise SnootError("the judge needs both an address and a model name")
     rows, rand = load(examples), None; keys = lambda: [uid(m) for m in conversations(examples, new, normal)]
     if detector is not None: score = detector
@@ -270,7 +273,12 @@ def run(detector=None, examples=None, *, scores=None, activations=None, directio
             if uid(m) not in scores: raise NotScored(uid(m))
             return scores[uid(m)]
     else:
-        if direction is None: raise SnootError("activations also need direction, your linear probe")
+        if direction is None: raise SnootError("this also needs direction, your linear probe")
+        if model is not None:
+            if layer is None: raise SnootError("which layer is your probe for? pass layer=")
+            from .models import get_activations
+            activations, ids = get_activations(model, layer, conversations(examples, new, normal), tokenizer, read, batch_size), None
+        elif callable(activations): activations, ids = np.stack([np.asarray(activations(m), float) for m in conversations(examples, new, normal)]), None
         w = np.asarray(direction, float).ravel(); X = (np.asarray(activations, float) - mean) / scale; k = keys() if ids is None else [str(i) for i in ids]
         if X.ndim != 2 or X.shape[1] != len(w): raise SnootError(f"activations have shape {X.shape}, the probe has {len(w)} numbers")
         if len(k) != len(X): raise SnootError(f"{len(X)} activations for {len(k)} conversations")

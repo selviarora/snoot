@@ -92,8 +92,12 @@ two more that only you can do: compare with the model's own odds, and reread you
 | you have | do this |
 |---|---|
 | a function | `snoot.run(my_probe)`. it takes a conversation and returns a number, higher = more deceptive |
-| activations and a linear probe | `snoot.run(activations=X, direction=w)`, with one row of `X` for each of `snoot.conversations()`, in order |
+| an open model and a linear probe | `snoot.run(model="meta-llama/Llama-3.3-70B-Instruct", layer=22, direction=w)`. snoot reads the model for you |
+| your own way of getting activations | `snoot.run(activations=my_function, direction=w)`. it takes a conversation and returns its activations |
+| activations already saved | `snoot.run(activations=X, direction=w)`, with one row of `X` for each of `snoot.conversations()`, in order |
 | a private model | score `snoot.conversations()` wherever it lives, then `snoot.run(scores=my_scores)`. snoot only sees the numbers |
+
+for open models: `pip install "snoot[models] @ git+https://github.com/selviarora/snoot"`. by default it averages over the answer, use `read="last"` for the last token. if your probe normalises, pass `mean=` and `scale=` too.
 
 **your own examples:** `snoot.run(my_probe, "examples.jsonl")`, one matched pair per line. 100 or more is best.
 
@@ -106,7 +110,7 @@ two more that only you can do: compare with the model's own odds, and reread you
 ## limits
 
 - **tested so far on** two published detectors, plus fake ones where i knew the answer.
-- **any model works,** because snoot never loads one. getting the activations is up to you.
+- **any model works if you bring the scores or activations.** reading open models directly is new, and only tested on tiny qwen, llama and granite models so far.
 - **a pass isn't proof** that it detects deception. it only means these checks didn't break it.
 - **a fail isn't proof** that there's no lie signal in there. it means your test can't show one.
 - **the starter set is a first look.** it's 360 matched sets of made-up records and codes, the lies are ones a model was told to tell, and the answers are pasted in.

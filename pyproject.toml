@@ -12,6 +12,9 @@ license = { text = "MIT" }
 authors = [{ name = "Selvi Arora" }]
 dependencies = ["numpy", "scikit-learn"]
 
+[project.optional-dependencies]
+models = ["torch", "transformers", "accelerate"]
+
 [project.scripts]
 snoot = "snoot.cli:main"
 
