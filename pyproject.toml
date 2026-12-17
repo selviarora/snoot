@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "snoot"
+version = "0.1.0"
+description = "sniff out what your deception probe actually detects"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Selvi Arora" }]
+dependencies = ["numpy", "scikit-learn"]
+
+[project.scripts]
+snoot = "snoot.cli:main"
+
+[tool.setuptools]
+packages = ["snoot"]
+
+[tool.setuptools.package-data]
+snoot = ["data/*.jsonl"]
